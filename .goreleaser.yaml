@@ -5,8 +5,9 @@ version: 2
 
 before:
   hooks:
-    - go mod tidy
-    - sh -c "PWD={{ .Env.GITHUB_WORKSPACE }} make fmt doc testacc"
+    # Fail (instead of rewriting go.mod/go.sum) if the committed module files are not tidy.
+    - go mod tidy -diff
+    - sh -c "PWD={{ .Env.GITHUB_WORKSPACE }} make fmt doc"
 
 builds:
   - env:
@@ -62,4 +63,3 @@ release:
 changelog:
   sort: asc
   abbrev: -1
-

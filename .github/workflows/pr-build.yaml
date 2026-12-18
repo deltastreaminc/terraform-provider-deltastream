@@ -27,6 +27,9 @@ jobs:
           go-version-file: 'go.mod'
           # cache: true
 
+      - name: Vulnerability check
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
       - name: Build
         run: make
 
