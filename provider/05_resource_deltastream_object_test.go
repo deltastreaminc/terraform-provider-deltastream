@@ -27,9 +27,9 @@ func TestAccDeltaobjectStore(t *testing.T) {
 			ConfigFile:               config.StaticFile("testcases/object.tf"),
 			ConfigVariables: config.Variables{
 				"region":           config.StringVariable(creds["region"]),
-				"pub_msk_iam_uri":  config.StringVariable(creds["pub_msk_iam_uri"]),
-				"pub_msk_iam_role": config.StringVariable(creds["pub_msk_iam_role"]),
-				"pub_msk_region":   config.StringVariable(creds["pub_msk_region"]),
+				"pub_msk_uri":      config.StringVariable(creds["pub_msk_uri"]),
+				"pub_msk_username": config.StringVariable(creds["pub_msk_username"]),
+				"pub_msk_password": config.StringVariable(creds["pub_msk_password"]),
 			},
 			Check: resource.ComposeTestCheckFunc(
 				resource.TestCheckResourceAttr("deltastream_object.pageviews", "owner", "sysadmin"),

@@ -4,15 +4,15 @@ resource "random_id" "suffix" {
   byte_length = 4
 }
 
-variable "pub_msk_iam_uri" {
+variable "pub_msk_uri" {
   type = string
 }
 
-variable "pub_msk_iam_role" {
+variable "pub_msk_username" {
   type = string
 }
 
-variable "pub_msk_region" {
+variable "pub_msk_password" {
   type = string
 }
 
@@ -37,13 +37,13 @@ resource "deltastream_schema_registry" "confluent_cloud" {
   }
 }
 
-resource "deltastream_store" "kafka_with_iam" {
+resource "deltastream_store" "kafka_with_sasl" {
   name          = "schema_registry_${random_id.suffix.hex}"
   kafka = {
-    uris               = var.pub_msk_iam_uri
-    sasl_hash_function = "AWS_MSK_IAM"
-    msk_iam_role_arn   = var.pub_msk_iam_role
-    msk_aws_region     = var.pub_msk_region
+    uris               = var.pub_msk_uri
+    sasl_hash_function = "SHA512"
+    sasl_username      = var.pub_msk_username
+    sasl_password      = var.pub_msk_password
     schema_registry_name = deltastream_schema_registry.confluent_cloud.name
   }
 }

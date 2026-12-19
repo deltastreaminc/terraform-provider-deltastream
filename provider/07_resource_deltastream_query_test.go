@@ -22,16 +22,16 @@ func TestAccDeltaStreamQuery(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				ProtoV6ProviderFactories: testAccProviders,
-				ConfigFile:               config.StaticFile("testcases/query_msk_iam.tf"),
+				ConfigFile:               config.StaticFile("testcases/query_kafka_sasl.tf"),
 				ConfigVariables: config.Variables{
 					"region":           config.StringVariable(creds["region"]),
-					"pub_msk_iam_uri":  config.StringVariable(creds["pub_msk_iam_uri"]),
-					"pub_msk_iam_role": config.StringVariable(creds["pub_msk_iam_role"]),
-					"pub_msk_region":   config.StringVariable(creds["pub_msk_region"]),
+					"pub_msk_uri":      config.StringVariable(creds["pub_msk_uri"]),
+					"pub_msk_username": config.StringVariable(creds["pub_msk_username"]),
+					"pub_msk_password": config.StringVariable(creds["pub_msk_password"]),
 				},
 				Check: resource.ComposeTestCheckFunc(
 					// resources
-					resource.TestCheckResourceAttr("deltastream_store.kafka_with_iam", "state", "ready"),
+					resource.TestCheckResourceAttr("deltastream_store.kafka_with_sasl", "state", "ready"),
 
 					// datasource
 					// resource.TestCheckResourceAttr("data.deltastream_entity_data.pageviews_6", "rows.#", "3"),
