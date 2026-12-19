@@ -26,10 +26,10 @@ func TestAccDeltaobjectStore(t *testing.T) {
 			ProtoV6ProviderFactories: testAccProviders,
 			ConfigFile:               config.StaticFile("testcases/object.tf"),
 			ConfigVariables: config.Variables{
-				"region":           config.StringVariable(creds["region"]),
-				"pub_msk_uri":      config.StringVariable(creds["pub_msk_uri"]),
-				"pub_msk_username": config.StringVariable(creds["pub_msk_username"]),
-				"pub_msk_password": config.StringVariable(creds["pub_msk_password"]),
+				"region":             config.StringVariable(creds["region"]),
+				"gcp_kafka_uri":      config.StringVariable(creds["gcp_kafka_uri"]),
+				"gcp_kafka_username": config.StringVariable(creds["gcp_kafka_username"]),
+				"gcp_kafka_password": config.StringVariable(creds["gcp_kafka_password"]),
 			},
 			Check: resource.ComposeTestCheckFunc(
 				resource.TestCheckResourceAttr("deltastream_object.pageviews", "owner", "sysadmin"),

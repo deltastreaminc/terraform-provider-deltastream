@@ -26,10 +26,10 @@ func TestAccDeltaStreamStore(t *testing.T) {
 			ProtoV6ProviderFactories: testAccProviders,
 			ConfigFile:               config.StaticFile("testcases/store_kafka_sasl.tf"),
 			ConfigVariables: config.Variables{
-				"region":           config.StringVariable(creds["region"]),
-				"pub_msk_uri":      config.StringVariable(creds["pub_msk_uri"]),
-				"pub_msk_username": config.StringVariable(creds["pub_msk_username"]),
-				"pub_msk_password": config.StringVariable(creds["pub_msk_password"]),
+				"region":             config.StringVariable(creds["region"]),
+				"gcp_kafka_uri":      config.StringVariable(creds["gcp_kafka_uri"]),
+				"gcp_kafka_username": config.StringVariable(creds["gcp_kafka_username"]),
+				"gcp_kafka_password": config.StringVariable(creds["gcp_kafka_password"]),
 			},
 			Check: resource.ComposeTestCheckFunc(
 				// resources
@@ -86,16 +86,16 @@ func TestAccDeltaStreamStore(t *testing.T) {
 			ProtoV6ProviderFactories: testAccProviders,
 			ConfigFile:               config.StaticFile("testcases/store_kafka_sasl_entity.tf"),
 			ConfigVariables: config.Variables{
-				"region":           config.StringVariable(creds["region"]),
-				"pub_msk_uri":      config.StringVariable(creds["pub_msk_uri"]),
-				"pub_msk_username": config.StringVariable(creds["pub_msk_username"]),
-				"pub_msk_password": config.StringVariable(creds["pub_msk_password"]),
+				"region":             config.StringVariable(creds["region"]),
+				"gcp_kafka_uri":      config.StringVariable(creds["gcp_kafka_uri"]),
+				"gcp_kafka_username": config.StringVariable(creds["gcp_kafka_username"]),
+				"gcp_kafka_password": config.StringVariable(creds["gcp_kafka_password"]),
 			},
 			Check: resource.ComposeTestCheckFunc(
 				// resources
-				resource.TestCheckResourceAttr("deltastream_store.kafka_with_sasl", "state", "ready"),
+				resource.TestCheckResourceAttr("deltastream_store.kafka_with_sasl_entity", "state", "ready"),
 				resource.ComposeTestCheckFunc(func(s *terraform.State) error {
-					s3Name := s.RootModule().Resources["deltastream_store.kafka_with_sasl"].Primary.Attributes["name"]
+					s3Name := s.RootModule().Resources["deltastream_store.kafka_with_sasl_entity"].Primary.Attributes["name"]
 					sNames := []string{s3Name}
 
 					listNames := []string{}
@@ -114,15 +114,15 @@ func TestAccDeltaStreamStore(t *testing.T) {
 				}),
 
 				// datasource
-				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl", "type", "data.deltastream_store.kafka_with_sasl", "type"),
-				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl", "owner", "data.deltastream_store.kafka_with_sasl", "owner"),
-				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl", "state", "data.deltastream_store.kafka_with_sasl", "state"),
-				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl", "updated_at", "data.deltastream_store.kafka_with_sasl", "updated_at"),
-				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl", "created_at", "data.deltastream_store.kafka_with_sasl", "created_at"),
-				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl", "kafka.uris", "data.deltastream_store.kafka_with_sasl", "kafka.uris"),
-				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl", "kafka.tls_disabled", "data.deltastream_store.kafka_with_sasl", "kafka.tls_disabled"),
-				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl", "kafka.tls_verify_server_hostname", "data.deltastream_store.kafka_with_sasl", "kafka.tls_verify_server_hostname"),
-				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl", "kafka.schema_registry_name", "data.deltastream_store.kafka_with_sasl", "kafka.schema_registry_name"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl_entity", "type", "data.deltastream_store.kafka_with_sasl_entity", "type"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl_entity", "owner", "data.deltastream_store.kafka_with_sasl_entity", "owner"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl_entity", "state", "data.deltastream_store.kafka_with_sasl_entity", "state"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl_entity", "updated_at", "data.deltastream_store.kafka_with_sasl_entity", "updated_at"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl_entity", "created_at", "data.deltastream_store.kafka_with_sasl_entity", "created_at"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl_entity", "kafka.uris", "data.deltastream_store.kafka_with_sasl_entity", "kafka.uris"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl_entity", "kafka.tls_disabled", "data.deltastream_store.kafka_with_sasl_entity", "kafka.tls_disabled"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl_entity", "kafka.tls_verify_server_hostname", "data.deltastream_store.kafka_with_sasl_entity", "kafka.tls_verify_server_hostname"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kafka_with_sasl_entity", "kafka.schema_registry_name", "data.deltastream_store.kafka_with_sasl_entity", "kafka.schema_registry_name"),
 
 				// create topic
 				resource.ComposeTestCheckFunc(func(s *terraform.State) error {
