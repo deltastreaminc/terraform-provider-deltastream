@@ -142,48 +142,47 @@ func TestAccDeltaStreamStore(t *testing.T) {
 					return nil
 				}),
 			),
-			// Kinesis step disabled: the AWS access key in the test config is no longer valid.
-			// }, {
-			// 	ProtoV6ProviderFactories: testAccProviders,
-			// 	ConfigFile:               config.StaticFile("testcases/store_kinesis.tf"),
-			// 	ConfigVariables: config.Variables{
-			// 		"region":             config.StringVariable(creds["region"]),
-			// 		"kinesis_url":        config.StringVariable(creds["kinesis_uri"]),
-			// 		"kinesis_region":     config.StringVariable(creds["kinesis_region"]),
-			// 		"kinesis_key":        config.StringVariable(creds["kinesis_key"]),
-			// 		"kinesis_secret":     config.StringVariable(creds["kinesis_secret"]),
-			// 		"kinesis_account_id": config.StringVariable(creds["kinesis_account_id"]),
-			// 	},
-			// 	Check: resource.ComposeTestCheckFunc(
-			// 		// resources
-			// 		resource.TestCheckResourceAttr("deltastream_store.kinesis_creds", "state", "ready"),
-			// 		resource.ComposeTestCheckFunc(func(s *terraform.State) error {
-			// 			s4Name := s.RootModule().Resources["deltastream_store.kinesis_creds"].Primary.Attributes["name"]
-			// 			sNames := []string{s4Name}
+		}, {
+			ProtoV6ProviderFactories: testAccProviders,
+			ConfigFile:               config.StaticFile("testcases/store_kinesis.tf"),
+			ConfigVariables: config.Variables{
+				"region":             config.StringVariable(creds["region"]),
+				"kinesis_url":        config.StringVariable(creds["kinesis_uri"]),
+				"kinesis_region":     config.StringVariable(creds["kinesis_region"]),
+				"kinesis_key":        config.StringVariable(creds["kinesis_key"]),
+				"kinesis_secret":     config.StringVariable(creds["kinesis_secret"]),
+				"kinesis_account_id": config.StringVariable(creds["kinesis_account_id"]),
+			},
+			Check: resource.ComposeTestCheckFunc(
+				// resources
+				resource.TestCheckResourceAttr("deltastream_store.kinesis_creds", "state", "ready"),
+				resource.ComposeTestCheckFunc(func(s *terraform.State) error {
+					s4Name := s.RootModule().Resources["deltastream_store.kinesis_creds"].Primary.Attributes["name"]
+					sNames := []string{s4Name}
 
-			// 			listNames := []string{}
-			// 			r := regexp.MustCompile("items.[0-9]+.name")
-			// 			for k, v := range s.RootModule().Resources["data.deltastream_stores.all"].Primary.Attributes {
-			// 				if ok := r.MatchString(k); ok {
-			// 					listNames = append(listNames, v)
-			// 				}
-			// 			}
+					listNames := []string{}
+					r := regexp.MustCompile("items.[0-9]+.name")
+					for k, v := range s.RootModule().Resources["data.deltastream_stores.all"].Primary.Attributes {
+						if ok := r.MatchString(k); ok {
+							listNames = append(listNames, v)
+						}
+					}
 
-			// 			if !util.ArrayContains(sNames, listNames) {
-			// 				return fmt.Errorf("Store names %v not found in list: %v", sNames, listNames)
-			// 			}
+					if !util.ArrayContains(sNames, listNames) {
+						return fmt.Errorf("Store names %v not found in list: %v", sNames, listNames)
+					}
 
-			// 			return nil
-			// 		}),
+					return nil
+				}),
 
-			// 		// datasource
-			// 		resource.TestCheckResourceAttrPair("deltastream_store.kinesis_creds", "type", "data.deltastream_store.kinesis_creds", "type"),
-			// 		resource.TestCheckResourceAttrPair("deltastream_store.kinesis_creds", "owner", "data.deltastream_store.kinesis_creds", "owner"),
-			// 		resource.TestCheckResourceAttrPair("deltastream_store.kinesis_creds", "state", "data.deltastream_store.kinesis_creds", "state"),
-			// 		resource.TestCheckResourceAttrPair("deltastream_store.kinesis_creds", "updated_at", "data.deltastream_store.kinesis_creds", "updated_at"),
-			// 		resource.TestCheckResourceAttrPair("deltastream_store.kinesis_creds", "created_at", "data.deltastream_store.kinesis_creds", "created_at"),
-			// 		resource.TestCheckResourceAttrPair("deltastream_store.kinesis_creds", "kinesis.uris", "data.deltastream_store.kinesis_creds", "kinesis.uris"),
-			// 	),
+				// datasource
+				resource.TestCheckResourceAttrPair("deltastream_store.kinesis_creds", "type", "data.deltastream_store.kinesis_creds", "type"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kinesis_creds", "owner", "data.deltastream_store.kinesis_creds", "owner"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kinesis_creds", "state", "data.deltastream_store.kinesis_creds", "state"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kinesis_creds", "updated_at", "data.deltastream_store.kinesis_creds", "updated_at"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kinesis_creds", "created_at", "data.deltastream_store.kinesis_creds", "created_at"),
+				resource.TestCheckResourceAttrPair("deltastream_store.kinesis_creds", "kinesis.uris", "data.deltastream_store.kinesis_creds", "kinesis.uris"),
+			),
 			// }, {
 			// 	ProtoV6ProviderFactories: testAccProviders,
 			// 	ConfigFile:               config.StaticFile("testcases/store_snowflake.tf"),
