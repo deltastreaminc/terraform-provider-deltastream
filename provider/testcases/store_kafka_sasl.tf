@@ -4,25 +4,25 @@ resource "random_id" "suffix" {
   byte_length = 4
 }
 
-variable "pub_msk_uri" {
+variable "gcp_kafka_uri" {
   type = string
 }
 
-variable "pub_msk_username" {
+variable "gcp_kafka_username" {
   type = string
 }
 
-variable "pub_msk_password" {
+variable "gcp_kafka_password" {
   type = string
 }
 
 resource "deltastream_store" "kafka_with_sasl" {
   name          = "Store_kafka_sasl_${random_id.suffix.hex}-东西"
   kafka = {
-    uris               = var.pub_msk_uri
+    uris               = var.gcp_kafka_uri
     sasl_hash_function = "SHA512"
-    sasl_username      = var.pub_msk_username
-    sasl_password      = var.pub_msk_password
+    sasl_username      = var.gcp_kafka_username
+    sasl_password      = var.gcp_kafka_password
     config = {
       "cleanup.policy"                      = "compact"
     }

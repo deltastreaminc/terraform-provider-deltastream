@@ -5,7 +5,7 @@ on:
     branches:
       - main
   workflow_dispatch: {}
-
+# update pr check
 
 jobs:
   build:
@@ -27,14 +27,18 @@ jobs:
           go-version-file: 'go.mod'
           # cache: true
 
+      - name: Vulnerability check
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
       - name: Build
         run: make
 
       - name: Setup test env
+        env:
+          PROVIDER_ACC_TEST_ENV: ${{ secrets.PROVIDER_ACC_TEST_ENV }}
         run: |
-          cat <<EOF> test-env.yaml
-            ${{ secrets.PROVIDER_ACC_TEST_ENV }}
-          EOF
+          test -n "$PROVIDER_ACC_TEST_ENV" || { echo "PROVIDER_ACC_TEST_ENV is empty"; exit 1; }
+          printf '%s\n' "$PROVIDER_ACC_TEST_ENV" > test-env.yaml
 
       - name: Acceptance Test
         run: make testacc

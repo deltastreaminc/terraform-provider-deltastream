@@ -32,10 +32,14 @@ jobs:
           # cache: true
 
       - name: Setup test env
+        env:
+          PROVIDER_ACC_TEST_ENV: ${{ secrets.PROVIDER_ACC_TEST_ENV }}
         run: |
-          cat <<EOF> test-env.yaml
-            ${{ secrets.PROVIDER_ACC_TEST_ENV }}
-          EOF
+          test -n "$PROVIDER_ACC_TEST_ENV" || { echo "PROVIDER_ACC_TEST_ENV is empty"; exit 1; }
+          printf '%s\n' "$PROVIDER_ACC_TEST_ENV" > test-env.yaml
+
+      - name: Acceptance Test
+        run: make testacc
 
       - name: Import GPG key
         uses: crazy-max/ghaction-import-gpg@e89d40939c28e39f97cf32126055eeae86ba74ec # v6.3.0
