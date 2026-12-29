@@ -251,10 +251,19 @@ func (d *ObjectResource) Create(ctx context.Context, req resource.CreateRequest,
 		resp.Diagnostics = util.LogError(ctx, resp.Diagnostics, "failed to parse object path", err)
 		return
 	}
+	if len(pathArr) != 3 {
+		resp.Diagnostics = util.LogError(ctx, resp.Diagnostics, "failed to parse object path", fmt.Errorf("unexpected object path %s", artifactDDL.Path))
+		return
+	}
 	object.FQN = types.StringValue(fmt.Sprintf("%q.%q.%q", util.EscapeIdentifier(pathArr[0]), util.EscapeIdentifier(pathArr[1]), util.EscapeIdentifier(pathArr[2])))
+	// sys.relations is looked up by database, namespace and name: its fqn column is not quoted the way object.FQN is
+	object.Name = types.StringValue(pathArr[2])
 	if err := retry.Do(ctx, retry.WithMaxDuration(time.Minute*5, retry.NewExponential(time.Second)), func(ctx context.Context) (err error) {
 		object, err = d.updateComputed(ctx, conn, object)
 		if err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return retry.RetryableError(fmt.Errorf("object not yet visible"))
+			}
 			return err
 		}
 
@@ -277,6 +286,8 @@ func (d *ObjectResource) Create(ctx context.Context, req resource.CreateRequest,
 				"error": derr.Error(),
 			})
 		}
+		resp.Diagnostics = util.LogError(ctx, resp.Diagnostics, "failed to create object", err)
+		return
 	}
 
 	tflog.Info(ctx, "Object created", map[string]any{"name": object.FQN.ValueString()})
@@ -284,8 +295,10 @@ func (d *ObjectResource) Create(ctx context.Context, req resource.CreateRequest,
 }
 
 func (d *ObjectResource) updateComputed(ctx context.Context, conn *sql.Conn, object ObjectResourceData) (ObjectResourceData, error) {
-	dsql, err := util.ExecTemplate(lookupObjectByFQNTmpl, map[string]any{
-		"FQN": object.FQN.ValueString(),
+	dsql, err := util.ExecTemplate(lookupObjectByPathTmpl, map[string]any{
+		"DatabaseName":  object.Database.ValueString(),
+		"NamespaceName": object.Namespace.ValueString(),
+		"Name":          object.Name.ValueString(),
 	})
 	if err != nil {
 		return object, fmt.Errorf("failed to generate SQL: %w", err)
@@ -351,8 +364,10 @@ func (d *ObjectResource) Delete(ctx context.Context, req resource.DeleteRequest,
 	}
 
 	if err := retry.Do(ctx, retry.WithMaxDuration(time.Minute*5, retry.NewExponential(time.Second)), func(ctx context.Context) error {
-		dsql, err := util.ExecTemplate(checkObjectExistsByFQNTmpl, map[string]any{
-			"FQN": object.FQN.ValueString(),
+		dsql, err := util.ExecTemplate(checkObjectExistsByPathTmpl, map[string]any{
+			"DatabaseName":  object.Database.ValueString(),
+			"NamespaceName": object.Namespace.ValueString(),
+			"Name":          object.Name.ValueString(),
 		})
 		if err != nil {
 			return fmt.Errorf("failed to generate SQL: %w", err)
@@ -438,7 +453,7 @@ func (d *ObjectResource) Read(ctx context.Context, req resource.ReadRequest, res
 	object, err = d.updateComputed(ctx, conn, object)
 	if err != nil {
 		var godsErr gods.ErrSQLError
-		if errors.As(err, &godsErr) && godsErr.SQLCode == gods.SqlStateInvalidRelation {
+		if errors.Is(err, sql.ErrNoRows) || (errors.As(err, &godsErr) && godsErr.SQLCode == gods.SqlStateInvalidRelation) {
 			resp.State.RemoveResource(ctx)
 			return
 		}
